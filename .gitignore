@@ -28,6 +28,21 @@ go.work.sum
 
 # env file
 .env
+.env.*
+!.env.example
+
+# Terraform state and local plans
+*.tfstate
+*.tfstate.*
+*.tfplan
+.terraform/
+terraform.tfvars
+*.auto.tfvars
+!*.example.tfvars
+
+# Local build outputs
+/bin/
+/dist/
 
 # Editor/IDE
 # .idea/
