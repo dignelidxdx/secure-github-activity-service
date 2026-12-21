@@ -11,17 +11,18 @@ Repository owners need a small service to collect and query commit activity from
 3. The handler validates the event, extracts required metadata, and persists it to PostgreSQL.
 4. An authenticated metrics request reaches API Gateway, passes JWT authorization, and invokes the metrics Lambda.
 5. Lambda functions retrieve secrets through Secrets Manager permissions scoped to the required secret ARNs.
-6. CloudWatch receives operational logs and metrics; CloudTrail records AWS API activity.
+6. CloudWatch receives operational logs, VPC Flow Logs, and security alarms; CloudTrail records multi-region AWS API activity in a private, versioned S3 bucket.
 
 ## Components and responsibilities
 
 | Component | Responsibility | Security boundary |
 | --- | --- | --- |
-| API Gateway | HTTPS ingress and API routing | Request size, route, throttling, and CORS policies |
+| API Gateway | HTTPS ingress and API routing | Request validation, route throttling, JWT authorization, and optional explicit-origin CORS |
 | Webhook Lambda | Verify and process GitHub events | HMAC validation, input validation, least-privilege role |
 | Metrics Lambda | Return selected activity metrics | JWT authorization and read-only data access |
-| RDS PostgreSQL | Persist required commit metadata | Private subnets, security groups, TLS, encryption at rest |
-| Secrets Manager | Store webhook and database secrets | Resource-scoped IAM access and rotation plan |
+| RDS PostgreSQL | Persist required commit metadata | Private subnets, security groups, TLS, KMS encryption, IAM database authentication |
+| Secrets Manager | Store webhook secret and RDS-managed admin credentials | Customer-managed KMS key and resource-scoped IAM access |
+| Database bootstrap Lambda | Create the application database roles and schema once | Temporary function with narrowly scoped administrator-secret access; remove after setup |
 | Terraform | Declare infrastructure | Reviewed plans, remote state access controls |
 | GitHub Actions | Run code checks | No long-lived AWS credentials in repository secrets |
 

@@ -7,6 +7,9 @@
 - Use parameterized SQL; never construct SQL from user-controlled strings.
 - Store only required data and define a retention period before production use.
 - Give each Lambda a separate IAM role with only required actions and resource ARNs.
+- Use separate PostgreSQL IAM-authenticated roles for webhook writes and metrics reads; application Lambdas do not receive the RDS administrator secret.
+- Keep the privileged database-bootstrap Lambda only for initialization, then remove its function and administrator-secret access.
+- Scope KMS decrypt permissions to the intended secret ARN through the Secrets Manager encryption context.
 - Keep RDS private and allow inbound traffic only from the application security group.
 - Require TLS for database connections and encryption at rest for stored data.
 - Keep secrets out of source, Git history, logs, workflow output, and Terraform state where possible.
