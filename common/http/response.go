@@ -2,22 +2,26 @@ package http
 
 import "encoding/json"
 
-// Response is a small transport-neutral representation for Lambda proxy handlers.
-type Response struct {
-	StatusCode int               `json:"statusCode"`
-	Headers    map[string]string `json:"headers,omitempty"`
-	Body       string            `json:"body"`
-}
+import "github.com/aws/aws-lambda-go/events"
 
 // JSON creates a JSON response with a consistent content type.
-func JSON(status int, value any) (Response, error) {
+func JSON(status int, value any) (events.APIGatewayV2HTTPResponse, error) {
 	body, err := json.Marshal(value)
 	if err != nil {
-		return Response{}, err
+		return events.APIGatewayV2HTTPResponse{}, err
 	}
-	return Response{
+	return events.APIGatewayV2HTTPResponse{
 		StatusCode: status,
-		Headers:    map[string]string{"Content-Type": "application/json"},
+		Headers:    map[string]string{"content-type": "application/json"},
 		Body:       string(body),
 	}, nil
+}
+
+// New creates a response body for plain text or pre-encoded JSON.
+func New(status int, body string) events.APIGatewayV2HTTPResponse {
+	return events.APIGatewayV2HTTPResponse{
+		StatusCode: status,
+		Headers:    map[string]string{"content-type": "application/json"},
+		Body:       body,
+	}
 }
