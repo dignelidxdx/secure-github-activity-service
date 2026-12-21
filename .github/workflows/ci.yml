@@ -30,3 +30,29 @@ jobs:
 
       - name: Run vet
         run: go vet ./...
+
+  terraform:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Terraform
+        uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: 1.17.2
+
+      - name: Check Terraform formatting
+        run: terraform fmt -check -recursive infra
+
+      - name: Initialize development configuration
+        run: terraform -chdir=infra/environments/dev init -backend=false -input=false
+
+      - name: Validate development configuration
+        run: terraform -chdir=infra/environments/dev validate
+
+      - name: Initialize state bootstrap configuration
+        run: terraform -chdir=infra/bootstrap-state init -backend=false -input=false
+
+      - name: Validate state bootstrap configuration
+        run: terraform -chdir=infra/bootstrap-state validate

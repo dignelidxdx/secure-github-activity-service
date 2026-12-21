@@ -39,6 +39,8 @@ go.work.sum
 terraform.tfvars
 *.auto.tfvars
 !*.example.tfvars
+backend.hcl
+backend.tfvars
 
 # Local build outputs
 /bin/

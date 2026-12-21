@@ -1,13 +1,21 @@
-.PHONY: help fmt fmt-check test vet check terraform-fmt terraform-validate
+.PHONY: help fmt fmt-check test vet check lambda-build terraform-fmt terraform-validate
 
 help: ## Show available commands
-	@awk 'BEGIN {FS = ":.*##"} /^[a-zA-Z0-9_-]+:.*##/ {printf "%-20s %s\n", $$1, $$2}' $(MAKEFILE_LIST)
+	@echo Available commands:
+	@echo   make fmt                 Format Go source files
+	@echo   make fmt-check           Check Go formatting
+	@echo   make test                Run Go tests
+	@echo   make vet                 Run Go static analysis
+	@echo   make check               Run local Go checks
+	@echo   make lambda-build        Build Linux/arm64 Lambda packages
+	@echo   make terraform-fmt       Check Terraform formatting
+	@echo   make terraform-validate  Validate Terraform configuration
 
 fmt: ## Format Go source files
-	gofmt -w $$(find . -name '*.go' -not -path './.git/*')
+	go fmt ./...
 
 fmt-check: ## Fail if Go files are not formatted
-	@test -z "$$(gofmt -l $$(find . -name '*.go' -not -path './.git/*'))"
+	powershell -NoProfile -ExecutionPolicy Bypass -File scripts/check-gofmt.ps1
 
 test: ## Run Go tests
 	go test ./...
@@ -15,10 +23,14 @@ test: ## Run Go tests
 vet: ## Run Go static analysis
 	go vet ./...
 
-check: fmt-check test vet ## Run all local Go checks
+check: fmt-check test vet ## Run local Go checks
+
+lambda-build: ## Build Linux/arm64 Lambda zip artifacts
+	powershell -NoProfile -ExecutionPolicy Bypass -File scripts/build-lambdas.ps1
 
 terraform-fmt: ## Check Terraform formatting when Terraform files exist
-	@if find infra -name '*.tf' -print -quit | grep -q .; then terraform -chdir=infra fmt -check -recursive; else echo "No Terraform files yet; skipping."; fi
+	terraform fmt -check -recursive infra
 
 terraform-validate: ## Validate Terraform configuration when present
-	@if find infra -name '*.tf' -print -quit | grep -q .; then terraform -chdir=infra init -backend=false -input=false && terraform -chdir=infra validate; else echo "No Terraform files yet; skipping."; fi
+	terraform -chdir=infra/environments/dev init -backend=false -input=false
+	terraform -chdir=infra/environments/dev validate

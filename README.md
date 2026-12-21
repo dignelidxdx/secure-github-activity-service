@@ -13,7 +13,7 @@ A security-focused service that receives GitHub repository webhooks, verifies th
 
 ## Architecture and learning path
 
-See [architecture overview](docs/architecture/overview.md), [security model](docs/security/threat-model.md), and the [AWS practice sequence](docs/runbooks/aws-practice-sequence.md). The initial architecture is deliberately small: API Gateway, Go Lambda functions, PostgreSQL on RDS, Secrets Manager, IAM, CloudWatch, CloudTrail, and Terraform.
+See [architecture overview](docs/architecture/overview.md), [security model](docs/security/threat-model.md), the [Terraform specification](docs/architecture/terraform-specification.md), and the [AWS practice sequence](docs/runbooks/aws-practice-sequence.md). The development stack uses API Gateway, Go Lambda functions, private PostgreSQL on RDS, Secrets Manager, IAM database authentication, KMS, CloudWatch, CloudTrail, and Terraform.
 
 ## Repository layout
 
@@ -28,14 +28,16 @@ docs/                Architecture, security, and operational guides
 
 ## Local development
 
-Requires Go 1.22 or newer. Run focused checks from the repository root:
+Requires Go 1.26 or newer. Run focused checks from the repository root:
 
 ```sh
 go test ./...
 go vet ./...
 ```
 
-AWS credentials are not needed for local unit tests. Do not place credentials, webhook secrets, Terraform state, or generated plans in Git. AWS deployment steps are documented separately and require an explicit review of cost, identity, region, and `terraform plan` before any apply.
+Build Lambda packages for AWS from PowerShell with `make lambda-build`, or run `powershell -NoProfile -ExecutionPolicy Bypass -File scripts/build-lambdas.ps1` directly. The packages are written to ignored `dist/` artifacts.
+
+AWS credentials are not needed for local unit tests or package builds. Do not place credentials, webhook secrets, Terraform state, or generated plans in Git. AWS deployment steps are documented separately and require an explicit review of cost, identity, region, and `terraform plan` before any apply. A temporary database-bootstrap Lambda reads the RDS-managed administrator secret to create separate, least-privilege IAM-authenticated database roles; remove that Lambda after it succeeds.
 
 ## Security
 
