@@ -96,6 +96,9 @@
   <text x="920" y="866" text-anchor="middle" class="label">iam/policies · roles</text><text x="920" y="885" text-anchor="middle" class="tiny">scoped function permissions</text>
   <rect x="1050" y="842" width="280" height="58" rx="10" fill="#fff" stroke="#b6a5ce"/>
   <text x="1190" y="866" text-anchor="middle" class="label">api · secrets · monitoring</text><text x="1190" y="885" text-anchor="middle" class="tiny">JWT, KMS, CloudWatch, CloudTrail</text>
-  <path d="M490 755V725H365V380" class="deploy"/><path d="M680 755V725H675V653" class="deploy"/><path d="M920 755V735H1100V310" class="deploy"/><path d="M1190 755V720H1260V677" class="deploy"/>
-  <text x="48" y="910" class="tiny">Solid arrows: request/data flow · Dashed purple arrows: Terraform-managed provisioning</text>
+  <path d="M440 755V739H235V160H300V174" class="deploy"/>
+  <path d="M680 755V739H800V340H785" class="deploy"/>
+  <path d="M920 755V739H820V340H785" class="deploy"/>
+  <path d="M1190 755V739H1380V190H1360V200" class="deploy"/>
+  <text x="330" y="920" class="tiny">Solid arrows: request/data flow · Dashed purple arrows: Terraform-managed provisioning</text>
 </svg>
