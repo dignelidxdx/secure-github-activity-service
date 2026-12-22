@@ -13,7 +13,7 @@ A security-focused service that receives GitHub repository webhooks, verifies th
 
 ## Architecture and learning path
 
-See [architecture overview](docs/architecture/overview.md), [security model](docs/security/threat-model.md), the [Terraform specification](docs/architecture/terraform-specification.md), and the [AWS practice sequence](docs/runbooks/aws-practice-sequence.md). The development stack uses API Gateway, Go Lambda functions, private PostgreSQL on RDS, Secrets Manager, IAM database authentication, KMS, CloudWatch, CloudTrail, and Terraform.
+See [architecture overview](docs/architecture/overview.md), [security model](docs/security/threat-model.md), the [Terraform specification](docs/architecture/terraform-specification.md), the [AWS practice sequence](docs/runbooks/aws-practice-sequence.md), and the [Platzi course lab map](docs/runbooks/platzi-course-lab-map.md). The development stack uses API Gateway, Go Lambda functions, private PostgreSQL on RDS, Secrets Manager, IAM database authentication, KMS, CloudWatch, CloudTrail, and Terraform.
 
 ## Repository layout
 
@@ -45,4 +45,4 @@ See [security practices](docs/security/practices.md) and [vulnerability reportin
 
 ## Status
 
-The repository starts with the project skeleton and security design. AWS resources are not deployed by this repository setup.
+The service and Terraform development stack are implemented locally. AWS resources have not been deployed; use the course lab map and review runbooks to prepare, inspect and apply a plan deliberately.

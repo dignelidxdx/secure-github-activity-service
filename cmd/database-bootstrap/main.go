@@ -11,8 +11,11 @@ import (
 	"github.com/aws/aws-lambda-go/lambda"
 	"github.com/aws/aws-sdk-go-v2/config"
 	"github.com/aws/aws-sdk-go-v2/service/secretsmanager"
+	"github.com/example/secure-github-activity-service/common/logging"
 	"github.com/example/secure-github-activity-service/internal/database"
 )
+
+var logger = logging.New("database-bootstrap")
 
 var applicationRoles = map[string][]string{
 	"activity_webhook": {"INSERT"},
@@ -86,6 +89,7 @@ func handle(ctx context.Context) (map[string]string, error) {
 			return nil, fmt.Errorf("grant application table access: %w", err)
 		}
 	}
+	logger.Info("database bootstrap completed", "event", "database_bootstrap_succeeded")
 	return map[string]string{"status": "separate webhook and metrics database roles are ready"}, nil
 }
 

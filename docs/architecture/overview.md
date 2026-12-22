@@ -11,7 +11,7 @@ Repository owners need a small service to collect and query commit activity from
 3. The handler validates the event, extracts required metadata, and persists it to PostgreSQL.
 4. An authenticated metrics request reaches API Gateway, passes JWT authorization, and invokes the metrics Lambda.
 5. Lambda functions retrieve secrets through Secrets Manager permissions scoped to the required secret ARNs.
-6. CloudWatch receives operational logs, VPC Flow Logs, and security alarms; CloudTrail records multi-region AWS API activity in a private, versioned S3 bucket.
+6. Go handlers emit structured JSON events through the standard `log/slog` package. CloudWatch Logs stores application and VPC Flow Logs, metric filters turn selected application and CloudTrail events into metrics, and alarms notify through SNS. CloudTrail records multi-region AWS API activity in a private, versioned S3 bucket.
 
 ## Components and responsibilities
 
@@ -25,6 +25,8 @@ Repository owners need a small service to collect and query commit activity from
 | Database bootstrap Lambda | Create the application database roles and schema once | Temporary function with narrowly scoped administrator-secret access; remove after setup |
 | Terraform | Declare infrastructure | Reviewed plans, remote state access controls |
 | GitHub Actions | Run code checks | No long-lived AWS credentials in repository secrets |
+| CloudWatch and SNS | Store/search logs, derive selected log metrics, evaluate alarms, and deliver notifications | Restricted SNS topic policy, bounded log retention, explicit thresholds, confirmed email subscription |
+| CloudTrail | Audit AWS control-plane API calls | Multi-region trail, log validation, private versioned S3 destination, CloudWatch access-denied detection |
 
 ## Data minimization
 

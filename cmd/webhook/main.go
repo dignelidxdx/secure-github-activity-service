@@ -16,11 +16,14 @@ import (
 	"github.com/aws/aws-sdk-go-v2/config"
 	"github.com/aws/aws-sdk-go-v2/service/secretsmanager"
 	httpresponse "github.com/example/secure-github-activity-service/common/http"
+	"github.com/example/secure-github-activity-service/common/logging"
 	"github.com/example/secure-github-activity-service/internal/database"
 	"github.com/example/secure-github-activity-service/internal/webhook"
 )
 
 const maxPayloadBytes = 1 << 20
+
+var logger = logging.New("webhook")
 
 type pushEvent struct {
 	Repository struct {
@@ -56,6 +59,10 @@ func handle(ctx context.Context, request events.APIGatewayV2HTTPRequest) (events
 	if header(request.Headers, "x-github-event") != "push" {
 		return response(http.StatusBadRequest, "unsupported event"), nil
 	}
+	if !strings.HasPrefix(header(request.Headers, "user-agent"), "GitHub-Hookshot/") {
+		logger.Warn("webhook user agent rejected", "event", "webhook_user_agent_rejected", "request_id", request.RequestContext.RequestID)
+		return response(http.StatusUnauthorized, "unrecognized webhook sender"), nil
+	}
 	deliveryID := header(request.Headers, "x-github-delivery")
 	if deliveryID == "" || len(deliveryID) > 255 {
 		return response(http.StatusBadRequest, "missing or invalid delivery id"), nil
@@ -63,9 +70,11 @@ func handle(ctx context.Context, request events.APIGatewayV2HTTPRequest) (events
 
 	secret, err := readWebhookSecret(ctx)
 	if err != nil {
+		logger.Error("webhook processing failed", "event", "webhook_processing_failed", "request_id", request.RequestContext.RequestID, "reason", "secret_read_failed")
 		return response(http.StatusInternalServerError, "request could not be processed"), nil
 	}
 	if !webhook.VerifySignature(secret, body, header(request.Headers, "x-hub-signature-256")) {
+		logger.Warn("webhook signature rejected", "event", "webhook_signature_rejected", "request_id", request.RequestContext.RequestID)
 		return response(http.StatusUnauthorized, "invalid webhook signature"), nil
 	}
 
@@ -79,6 +88,7 @@ func handle(ctx context.Context, request events.APIGatewayV2HTTPRequest) (events
 
 	db, err := database.OpenWithIAMAuth(ctx)
 	if err != nil {
+		logger.Error("webhook processing failed", "event", "webhook_processing_failed", "request_id", request.RequestContext.RequestID, "reason", "database_connection_failed")
 		return response(http.StatusInternalServerError, "request could not be processed"), nil
 	}
 	defer db.Close()
@@ -95,8 +105,10 @@ func handle(ctx context.Context, request events.APIGatewayV2HTTPRequest) (events
 		event.HeadCommit.Timestamp,
 	)
 	if err != nil {
+		logger.Error("webhook processing failed", "event", "webhook_processing_failed", "request_id", request.RequestContext.RequestID, "reason", "database_insert_failed")
 		return response(http.StatusInternalServerError, "request could not be processed"), nil
 	}
+	logger.Info("webhook accepted", "event", "webhook_accepted", "request_id", request.RequestContext.RequestID)
 	return response(http.StatusAccepted, `{"status":"accepted"}`), nil
 }
 
