@@ -63,7 +63,7 @@ terraform plan -out=bootstrap.tfplan
 terraform show bootstrap.tfplan
 ```
 
-The plan should create the protected state bucket and its settings. Review the globally unique bucket name, account, region and permissions. Applying this plan creates a real S3 resource. After the approved apply, migrate the initial local state to this bucket using the command in `terraform-apply-review.md`.
+The plan should create the protected state bucket and its settings. Review the globally unique bucket name, account, region and permissions. Applying this plan creates a real S3 resource. The bootstrap root keeps its own state locally; the new bucket is configured as the remote backend for the separate dev root.
 
 ### C. Configure and inspect the dev plan
 

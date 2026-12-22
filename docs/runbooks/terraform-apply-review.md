@@ -39,16 +39,7 @@ terraform apply bootstrap.tfplan
 terraform output -raw state_bucket_name
 ```
 
-The bootstrap state begins locally. Move it into its versioned S3 backend promptly, using the bucket name Terraform returned. Stay in `infra/bootstrap-state` for this command:
-
-```powershell
-terraform init -migrate-state `
-  -backend-config="bucket=YOUR_STATE_BUCKET" `
-  -backend-config="key=secure-github-activity/bootstrap/terraform.tfstate" `
-  -backend-config="region=us-east-2" `
-  -backend-config="encrypt=true" `
-  -backend-config="use_lockfile=true"
-```
+The bootstrap root intentionally keeps its own small state file locally. Store it securely and do not commit it. The newly created S3 bucket is the remote backend for the separate dev root.
 
 ## 3. Configure and review the full development stack
 
