@@ -61,7 +61,7 @@ variable "database_allocated_storage_gb" {
 
 variable "database_backup_retention_days" {
   type    = number
-  default = 7
+  default = 1
   validation {
     condition     = var.database_backup_retention_days >= 1 && var.database_backup_retention_days <= 35
     error_message = "Choose a backup retention period from 1 to 35 days."

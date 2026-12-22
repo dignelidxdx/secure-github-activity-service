@@ -17,12 +17,12 @@ locals {
           Resource = "*"
         }
       ],
-      contains(["webhook", "metrics"], function_name) ? [{
+      [for statement in [{
         Effect   = "Allow"
         Action   = ["rds-db:connect"]
-        Resource = var.database_iam_user_arns[function_name]
-      }] : [],
-      function_name == "webhook" ? [{
+        Resource = lookup(var.database_iam_user_arns, function_name, "")
+      }] : statement if contains(["webhook", "metrics"], function_name)],
+      [for statement in [{
         Effect   = "Allow"
         Action   = ["secretsmanager:GetSecretValue"]
         Resource = var.webhook_secret_arn
@@ -31,8 +31,8 @@ locals {
         Action    = ["kms:Decrypt"]
         Resource  = var.kms_key_arn
         Condition = { StringEquals = { "kms:EncryptionContext:SecretARN" = var.webhook_secret_arn } }
-      }] : [],
-      function_name == "bootstrap" ? [{
+      }] : statement if function_name == "webhook"],
+      [for statement in [{
         Effect   = "Allow"
         Action   = ["secretsmanager:GetSecretValue"]
         Resource = var.master_secret_arn
@@ -41,7 +41,7 @@ locals {
         Action    = ["kms:Decrypt"]
         Resource  = var.kms_key_arn
         Condition = { StringEquals = { "kms:EncryptionContext:SecretARN" = var.master_secret_arn } }
-      }] : []
+      }] : statement if function_name == "bootstrap"]
     )
   }
 }

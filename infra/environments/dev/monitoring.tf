@@ -77,6 +77,7 @@ resource "aws_cloudwatch_log_metric_filter" "webhook_signature_rejected" {
   name           = "${local.name}-webhook-signature-rejected"
   log_group_name = "/aws/lambda/${local.name}-webhook"
   pattern        = "{ $.event = \"webhook_signature_rejected\" }"
+  depends_on     = [module.compute]
 
   metric_transformation {
     name          = "WebhookSignatureRejected"
@@ -105,6 +106,7 @@ resource "aws_cloudwatch_log_metric_filter" "webhook_user_agent_rejected" {
   name           = "${local.name}-webhook-user-agent-rejected"
   log_group_name = "/aws/lambda/${local.name}-webhook"
   pattern        = "{ $.event = \"webhook_user_agent_rejected\" }"
+  depends_on     = [module.compute]
 
   metric_transformation {
     name          = "WebhookUserAgentRejected"
@@ -133,6 +135,7 @@ resource "aws_cloudwatch_log_metric_filter" "webhook_processing_failed" {
   name           = "${local.name}-webhook-processing-failed"
   log_group_name = "/aws/lambda/${local.name}-webhook"
   pattern        = "{ $.event = \"webhook_processing_failed\" }"
+  depends_on     = [module.compute]
 
   metric_transformation {
     name          = "WebhookProcessingFailed"
@@ -161,6 +164,7 @@ resource "aws_cloudwatch_log_metric_filter" "metrics_request_failed" {
   name           = "${local.name}-metrics-request-failed"
   log_group_name = "/aws/lambda/${local.name}-metrics"
   pattern        = "{ $.event = \"metrics_request_failed\" }"
+  depends_on     = [module.compute]
 
   metric_transformation {
     name          = "MetricsRequestFailed"
