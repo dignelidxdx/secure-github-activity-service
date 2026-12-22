@@ -87,7 +87,7 @@ The `dev` root is a single Terraform stack. A normal apply creates all enabled r
 terraform apply dev.tfplan
 ```
 
-After Terraform completes, use the AWS console to inspect the resources in this order. For each, compare its configuration with the Terraform files and observe the security control before moving to the next layer:
+After Terraform completes, use the AWS console to inspect the resources in this order. For each, compare its configuration with the Terraform files and observe the security control before moving to the next layer. Follow [Observability and Alerting Lab](observability-and-alerts.md) for the CloudWatch, SNS, CloudTrail and Go alert exercises:
 
 1. **VPC** — VPC console: check the VPC CIDR, two private subnets in separate Availability Zones, no Internet Gateway or NAT Gateway, and VPC Flow Logs.
 2. **VPC endpoints and security groups** — check the Secrets Manager and CloudWatch Logs interface endpoints, endpoint private DNS, and that the Lambda security group can reach only PostgreSQL and HTTPS endpoints.

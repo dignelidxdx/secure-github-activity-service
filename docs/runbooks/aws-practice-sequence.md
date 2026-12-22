@@ -19,7 +19,7 @@ This sequence is for a development environment in an AWS account you control. It
 5. **Webhook endpoint:** deploy API Gateway and webhook Lambda. Add the webhook secret in Secrets Manager through a secure operator workflow.
 6. **Database:** provision private networking and a small PostgreSQL RDS instance with encryption and TLS. Restrict ingress to the Lambda security group.
 7. **Metrics authorization:** add the metrics Lambda and JWT authorizer; verify denied and permitted requests.
-8. **Audit and alerts:** enable useful CloudWatch logs, CloudTrail review, and a small number of actionable alerts.
+8. **Audit and alerts:** follow [Observability and Alerting Lab](observability-and-alerts.md) to trace `slog` JSON events and CloudTrail records through CloudWatch metric filters, alarms, and SNS email.
 9. **Cleanup practice:** disable the GitHub webhook, back up anything needed, inspect dependencies, run a reviewed destroy, and confirm billable resources are removed.
 
 ## Gate for each milestone

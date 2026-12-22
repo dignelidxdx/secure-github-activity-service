@@ -4,7 +4,7 @@ Terraform is organized into reusable modules and an environment root under `envi
 
 The `bootstrap-state` configuration creates a private, encrypted, versioned S3 bucket for the later environment state. Its initial state is local, so keep that local state file secure until the environment backend is initialized and state is migrated. The dev root uses a partial S3 backend; copy `environments/dev/backend.example.hcl` to the ignored `environments/dev/backend.hcl`, set the bucket created by the bootstrap step, then initialize with `-backend-config=backend.hcl -migrate-state`. Restrict state bucket read/write access to the operator role; Terraform state can include sensitive metadata.
 
-Follow the complete [Terraform review and apply runbook](../docs/runbooks/terraform-apply-review.md) before creating AWS resources. It lists the dependency order and console checks for each service.
+Follow the [Platzi course lab map](../docs/runbooks/platzi-course-lab-map.md) for the lesson-by-lesson path, then use the complete [Terraform review and apply runbook](../docs/runbooks/terraform-apply-review.md) before creating AWS resources. Use the [observability and alerts lab](../docs/runbooks/observability-and-alerts.md) to trace Go logs, CloudWatch metrics and alarms, SNS notifications, and CloudTrail audit events.
 
 Keep backend configuration, variable values, state, and plans out of Git. Review every plan, identity policy, network path, and cost before applying it. Do not use credentials or resource identifiers copied from another account or project. RDS, VPC interface endpoints, CloudTrail storage, and other AWS resources are billable.
 

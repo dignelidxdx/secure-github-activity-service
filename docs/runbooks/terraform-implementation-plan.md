@@ -27,8 +27,8 @@
 
 ## Task 6: Audit, alarms, and cost guardrails
 
-- Acceptance: actionable monitoring, audit configuration, budget alerts, and an operational cleanup runbook.
-- Verification: confirm alarms and cost destinations are configured without placing secrets in code.
+- Acceptance: structured `log/slog` events, application metric filters, Lambda/API metrics alarms, CloudTrail access-denied detection, SNS email notifications, AWS Budget alerts, and an operational cleanup runbook.
+- Verification: trace a controlled invalid-signature request from Go JSON log through a CloudWatch metric filter and alarm to SNS; separately test the alarm-to-SNS path and inspect CloudTrail records.
 
 ## Task 7: Pre-apply gate
 
@@ -37,4 +37,4 @@
 
 ## Current status
 
-Tasks 1-5 have an initial implementation. Go handlers use separate IAM database identities, and a one-time bootstrap function creates the restricted database roles and table. The AWS provider downloaded and `terraform validate` passed for the dev stack. The bootstrap root still needs provider initialization and validation. No AWS resources have been applied. Cost, account identity, region, Auth0 settings, alert email, and the final plan still require user review.
+Tasks 1-6 have an initial implementation. Go handlers use one structured JSON logger (`log/slog`) with stable event names; Terraform turns selected application and CloudTrail log events into metrics and SNS-backed alarms. A one-time bootstrap function creates the restricted database roles and table. The AWS provider downloaded and `terraform validate` passed for the dev stack before the latest observability additions; revalidate them before planning. The bootstrap root still needs provider initialization and validation. No AWS resources have been applied. Cost, account identity, region, Auth0 settings, alert email, and the final plan still require user review.
