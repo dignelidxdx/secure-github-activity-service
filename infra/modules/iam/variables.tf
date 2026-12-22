@@ -1,0 +1,12 @@
+variable "name" { type = string }
+variable "region" { type = string }
+variable "partition" { type = string }
+variable "account_id" { type = string }
+variable "function_names" { type = set(string) }
+variable "log_group_arns" { type = map(string) }
+variable "database_iam_user_arns" { type = map(string) }
+variable "webhook_secret_arn" { type = string }
+variable "master_secret_arn" { type = string }
+variable "kms_key_arn" { type = string }
+variable "enable_database_bootstrap" { type = bool }
+variable "tags" { type = map(string) }

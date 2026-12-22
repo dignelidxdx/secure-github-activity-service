@@ -15,6 +15,10 @@ A security-focused service that receives GitHub repository webhooks, verifies th
 
 See [architecture overview](docs/architecture/overview.md), [security model](docs/security/threat-model.md), the [Terraform specification](docs/architecture/terraform-specification.md), the [AWS practice sequence](docs/runbooks/aws-practice-sequence.md), and the [Platzi course lab map](docs/runbooks/platzi-course-lab-map.md). The development stack uses API Gateway, Go Lambda functions, private PostgreSQL on RDS, Secrets Manager, IAM database authentication, KMS, CloudWatch, CloudTrail, and Terraform.
 
+![AWS components and Terraform provisioning architecture](docs/architecture/aws-terraform-architecture.svg)
+
+Open the [AWS and Terraform architecture diagram](docs/architecture/aws-terraform-architecture.svg) to view it separately.
+
 ## Repository layout
 
 ```text

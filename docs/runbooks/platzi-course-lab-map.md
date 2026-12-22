@@ -22,7 +22,7 @@ This repository uses two Terraform roots: `infra/bootstrap-state` and `infra/env
 | 1–3 | Secure development, common risks, AAA/IAM | Read `docs/security/practices.md` and `docs/security/threat-model.md`. Explain authentication, authorization and auditing for the webhook, metrics route and AWS roles. |
 | 4–6 | Go webhook, SQL injection, mocks | Review `cmd/webhook`, `internal/webhook` and `internal/database`. The database write uses parameters and the delivery ID for idempotency. Run local Go checks before cloud deployment. |
 | 7–10 | DevSecOps, GitHub Actions, mocks, AWS budget | Inspect `.github/workflows/ci.yml`; it runs code and Terraform validation, not deployment. Configure the local budget inputs and understand that AWS Budgets sends notices but does not stop spend. |
-| 11–14 | AWS architecture, CLI, IAM modules and root wiring | Confirm identity/region, then follow the Terraform state and plan steps below. This project composes network, database, secrets, compute and API modules. IAM policies are declared alongside the compute roles rather than in separate `policies` and `roles` modules; follow the role-to-policy references and outputs in `infra/modules/compute` and `infra/environments/dev`. |
+| 11–14 | AWS architecture, CLI, IAM modules and root wiring | Confirm identity/region, then follow the Terraform state and plan steps below. This project composes network, database, secrets, compute and API modules. Lambda resources are under `infra/modules/compute/lambda`; IAM role orchestration is under `infra/modules/iam`, with separate `policies` and `roles` submodules. Trace policy ARNs into role attachments, then follow outputs into the dev root. |
 | 15 | S3 for Lambda artifacts | Inspect the private, encrypted, versioned artifacts bucket in `infra/environments/dev`; build packages locally and check the plan's object uploads. |
 | 16–17 | RDS, VPC and Lambda networking | Trace the module outputs from VPC/subnets/security groups into the private RDS subnet group and Lambda `vpc_config`. Verify there is no public database ingress. |
 | 18 | API Gateway and Lambda | Inspect HTTP API routes, scoped Lambda invoke permissions, throttling and access logs in `infra/modules/api`. |
@@ -98,7 +98,7 @@ Use Terraform outputs to locate resources. Outputs include the webhook secret AR
 ## Differences to learn rather than hide
 
 - The course excerpt initializes and plans from a single `infra` root with separate IAM modules. This repository uses explicit state and dev roots plus reusable service modules. The Terraform concepts (`source`, inputs, outputs, ARN references, plan) are the same, but the commands and file paths differ.
-- IAM role and policy resources are currently inside the compute module rather than two standalone modules. This lets you trace each function role and its exact policies together; we can split IAM modules later as a dedicated exercise.
+- IAM is split into `infra/modules/iam/policies` and `infra/modules/iam/roles`; `infra/modules/compute` connects those roles to Lambda functions in `infra/modules/compute/lambda`.
 - The metrics route uses the native API Gateway JWT authorizer, not an Auth0 authorizer Lambda.
 - App Lambdas authenticate to PostgreSQL with IAM DB authentication; the RDS master credential remains managed by RDS and is used only by the temporary bootstrap function.
 - CloudWatch/SNS and the CloudTrail alert path are defined as code and practiced in the linked observability runbook.
